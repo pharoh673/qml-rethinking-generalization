@@ -1,13 +1,13 @@
 # Rethinking Generalization in QML — Replication
 
-A public, reproducible replication of:
+An eight-qubit implementation of selected experiments from
 
 > **Understanding quantum machine learning also requires rethinking generalization**
 > Elies Gil-Fuster, Jens Eisert, Carlos Bravo-Prieto — *Nature Communications* **15**, 2277 (2024).
 > [arXiv:2306.13461](https://arxiv.org/abs/2306.13461) · authors' code: [bpcarlos/understanding_QML_rethinking_gen](https://github.com/bpcarlos/understanding_QML_rethinking_gen) (Zenodo [10.5281/zenodo.10277124](https://doi.org/10.5281/zenodo.10277124))
 
 > **Status: end-to-end working on n=8.** All modules implemented and tested (81 tests).
-> A bounded n=8 demo reproduces the paper's headline contrast — see **Results** below.
+> A partial eight-qubit replication tests random-label memorization — see **Results** below.
 > n=16 (dense ED works but is slow on CPU) and n=32 (needs DMRG/MPS) are implemented-or-
 > documented but not run on this hardware; see **Compute notes**.
 
@@ -16,28 +16,22 @@ A public, reproducible replication of:
 A quantum convolutional neural network (QCNN) can **perfectly fit random labels and random
 quantum states** while still generalizing well on the true task — so uniform-convergence
 complexity measures fail to explain QML generalization, mirroring Zhang et al.'s classical
-finding. Reproduced via **Fig. 3**: (a) random labels, (b) partial label corruption,
+finding. The paper examines this in **Fig. 3**: (a) random labels, (b) partial label corruption,
 (c) random states — each reporting the empirical generalization gap vs. training-set size `N`.
 
 ## Results (this hardware: Intel i5-14400, n=8 demo)
 
 A bounded n=8 sweep (`configs/real_labels_n8.yaml`, `configs/random_labels_n8_demo.yaml`)
-reproduces the paper's central contrast. Generated with `scripts/make_figures.py`.
+tests the random-label comparison in Fig. 3a. Figure generated with `scripts/make_figures.py`.
 
 ![Test error vs N](figures/fig3a_test_error_vs_N.png)
 
-| | true labels | random labels |
-|---|---|---|
-| **test error** | **0.3–0.4** (below chance, decreasing with N) | **~0.75** (chance) |
-| memorizes (train_err→0)? | yes (N≤10 within budget) | yes — e.g. N=5,seed0: `train_err=0.0, test_err=0.762`, **gap=0.76** |
-| generalization gap | small / decreasing | **maximal (~0.75)** when fully memorized |
+| Saved runs | Perfect training fit | Observed test error |
+|---|---:|---:|
+| [True labels](results/real_labels_n8.csv), N = 5, 8, 10 | 7 of 9 | 0.241–0.508 |
+| [Random labels](results/random_labels_n8_demo.csv), N = 5, 8 | 1 of 6 | 0.736–0.768 |
 
-This is the paper's point: the QCNN **fits random labels yet has a maximal generalization
-gap** (random test error ≈ chance), while on the **true task it generalizes** (low test
-error). The robust panel is *test error vs N* (well-defined regardless of memorization).
-`figures/fig3a_gap_vs_N.png` plots the gap directly, but **underestimates the random-label
-gap**: most random jobs did not reach `train_err=0` within the per-job CPU time cap, which
-shrinks `|train−err − test−err|`; the one fully-memorized random seed shows the true ≈0.76.
+At N = 5 and seed 0, the QCNN fit every random training label and had test error 0.762, close to the four-class chance level of 0.75. This demonstrates that memorization occurred in one run. The other five random-label runs reached the time limit without a perfect fit, so their gaps describe partially trained models. The experiment leaves the frequency of memorization under longer optimization open.
 
 ### Compute notes / honest limitations
 - **CMA-ES memorization is the bottleneck**, not parallelism. Real labels memorize in
