@@ -55,7 +55,7 @@ Ground states (ED for n≤12; DMRG/MPS χ=40 for n=16,32) are classified into 4
 symmetry-protected phases: **0 = SPT, 1 = ferromagnetic, 2 = antiferromagnetic, 3 = trivial**
 (Verresen–Moessner–Pollmann, PRB 96, 165124).
 
-**QCNN** (translation-invariant, parameter-shared; verified against `main_code.py`):
+**QCNN** (translation-invariant, parameter-shared; checked against the original authors’ `main_code.py`):
 
 | Component | Params | Definition |
 |---|---|---|
@@ -130,11 +130,11 @@ python run_experiment.py --config configs/random_labels_n8.yaml
 9. **Figures + results** — Fig 3 a/b/c with std-dev shading and the 0.75 max-gap line; this
    repo's results vs the paper's, side by side.
 
-## Open items / ZENODO-CHECK
+## Replication choices and remaining uncertainties
 
 | Item | Status |
 |---|---|
-| Phase-label boundary function | **Not released**; paper ~62% reconstructable → using authors' label files verbatim. |
+| Phase-label boundary function | The implementation uses the authors’ released label files directly because the boundary function was unavailable. |
 | Boundary conditions of the Hamiltonian | **Not stated in paper.** Determined empirically: their states are reproduced by **open BC** (DMRG convention) with the literal Eq-3 Pauli structure — confirmed by a brute-force convention search + per-point cross-check (`tests/test_hamiltonian.py`). Pipeline defaults to OBC. |
 | TensorCircuit `r`/`exp1`/`cr` exact unitaries | **Resolved.** Extracted numerically (`scripts/extract_tc_gates.py`) and ported exactly: `r(θ,α,φ)=exp(-iθ n·σ)`, `exp1[ZZ]=IsingZZ(2θ)`, `cr=block_diag(I,r)`. Verified in `tests/test_qcnn.py`. |
 | Degenerate ground-state representatives | At FM/AFM points the ground state is non-unique; our ED representative differs from the authors' DMRG one. Irrelevant to the phenomenon (we train on our own self-consistent states) but caps the BEST_PARAMS transfer check at ~85%. |
